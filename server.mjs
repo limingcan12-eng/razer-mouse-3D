@@ -43,7 +43,11 @@ const server = createServer(async (request, response) => {
       response.writeHead(404).end();
       return;
     }
-    const servedRoute = production ? route : route.replace(/^\/vendor\//, "/node_modules/");
+    const developmentRoute = route.replace(
+      /^\/vendor\/three\/(three\.(?:module|core)\.js)$/,
+      "/vendor/three/build/$1",
+    );
+    const servedRoute = production ? route : developmentRoute.replace(/^\/vendor\//, "/node_modules/");
     const file = resolve(root, "." + servedRoute);
     const metadata = await stat(file);
     if (!file.startsWith(root + sep) || !metadata.isFile()) {
