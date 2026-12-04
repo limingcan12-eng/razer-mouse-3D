@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090b0a">
+    <title>毛语涵｜3D产品交互展示</title>
+    <meta name="description" content="Razer Viper V4 Pro 白色版的个人 3D 展示，支持交互拆解、零件查看和宣传片播放。">
+    <meta property="og:title" content="毛语涵｜3D产品交互展示">
+    <meta name="twitter:title" content="毛语涵｜3D产品交互展示">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preload" href="./assets/Viper_V4_Pro.glb" as="fetch" type="model/gltf-binary" crossorigin>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/examples/jsm/",
+          "gsap": "./vendor/gsap/index.js",
+          "gsap/": "./vendor/gsap/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="page-width masthead-inner">
+        <a class="wordmark" href="#top" aria-label="Razer，返回页首">RAZER<span aria-hidden="true">.</span></a>
+        <nav aria-label="页面导航">
+          <a href="#viewer">3D 体验</a>
+          <a href="#internals">内部结构</a>
+          <a href="#film">产品影片</a>
+        </nav>
+      </div>
+    </header>
+    <main id="top" class="page-width">
+      <section class="hero" aria-labelledby="product-title">
+        <header class="intro">
+          <p class="edition"><span></span>WHITE EDITION</p>
+          <h1 id="product-title"><span class="sr-only">Razer </span><span class="title-line">Viper</span><span class="title-line title-model">V4 Pro</span></h1>
+          <p class="intro-copy">从白色外壳到内部电路。旋转、放大，逐层看清鼠标的构造。</p>
+          <div class="intro-actions">
+            <button id="explore" class="primary" type="button" disabled>探索拆解</button>
+            <a href="#film">观看影片 <span aria-hidden="true" class="play-triangle"></span></a>
+          </div>
+        </header>
+
+        <div class="viewer-group" id="viewer">
+          <section class="viewer" aria-label="鼠标 3D 模型">
+            <div class="stage-effects" aria-hidden="true">
+              <div class="stage-grid"></div>
+              <div class="stage-glow"></div>
+              <div class="stage-scan"></div>
+              <div class="stage-lines"><i></i><i></i><i></i><i></i></div>
+              <div class="particles"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div id="canvas-host" class="canvas-host"></div>
+            <div id="load-message" class="load-message" role="status">正在加载模型…</div>
+            <div class="viewer-label"><span aria-hidden="true"></span>360° 交互模型</div>
+            <div class="state" aria-live="polite"><span class="state-mark" aria-hidden="true"></span><span id="pose-state">加载中</span></div>
+            <p class="gesture">
+              <span class="mouse-gestures">拖动旋转 · 滚轮缩放 · 点击查看部件</span>
+              <span class="touch-gestures">单指旋转 · 双指缩放 · 轻触部件</span>
+            </p>
+          </section>
+
+          <section class="controls" aria-label="模型控制">
+            <div class="actions">
+              <button id="explode" class="primary" type="button" disabled>拆解</button>
+              <button id="assemble" type="button" disabled>组装</button>
+            </div>
+            <div class="scrubber">
+              <div class="range-heading">
+                <label for="progress">拆解程度</label>
+                <output id="progress-number" for="progress">0%</output>
+              </div>
+              <input id="progress" type="range" min="0" max="100" step="1" value="0" disabled>
+            </div>
+            <button id="reset" class="reset" type="button" disabled>重置视角</button>
+          </section>
+          <div id="selected-part" class="selected-part" aria-live="polite" aria-atomic="true" hidden>
+            <div class="selected-part-body">
+              <strong id="selected-part-name"></strong>
+              <span id="selected-part-description"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="internals section-spacing" id="internals" aria-labelledby="internals-title">
+        <div class="section-heading" data-reveal>
+          <h2 id="internals-title">内部结构</h2>
+          <p>点选部件名称，在 3D 模型中定位。</p>
+        </div>
+        <div class="internal-layout">
+          <figure class="internal-image">
+            <img src="./assets/viper-internals.webp" alt="白色上壳、滚轮、电池、主电路板和底壳逐层展开" width="810" height="600" loading="lazy" decoding="async">
+          </figure>
+          <dl class="part-list">
+            <div><dt><button class="part-button" type="button" data-part="01 Upper shell" data-label="上壳" aria-pressed="false" disabled>上壳 <span>Upper shell</span></button></dt><dd>形成握持轮廓，并覆盖上层按键组件。</dd></div>
+            <div><dt><button class="part-button" type="button" data-part="08 Scroll wheel | open six-spoke white hub" data-label="滚轮" aria-pressed="false" disabled>滚轮 <span>Scroll wheel</span></button></dt><dd>将滚动操作传递给内部编码器。</dd></div>
+            <div><dt><button class="part-button" type="button" data-part="Main PCB | irregular black board" data-label="主电路板" aria-pressed="false" disabled>主电路板 <span>Main PCB</span></button></dt><dd>连接按键开关、传感器和供电部件，处理输入信号。</dd></div>
+            <div><dt><button class="part-button" type="button" data-part="Battery | yellow lithium pouch and sealed perimeter" data-label="电池" aria-pressed="false" disabled>电池 <span>Battery</span></button></dt><dd>为无线使用提供电力，通过接线连接主电路板。</dd></div>
+            <div><dt><button class="part-button" type="button" data-part="Sensor | Focus Pro 50K Gen-3 ceramic package" data-label="光学传感器" aria-pressed="false" disabled>光学传感器 <span>Optical sensor</span></button></dt><dd>感知鼠标相对表面的移动，并将运动转换为输入。</dd></div>
+            <div><dt><button class="part-button" type="button" data-part="02 Lower shell blank" data-label="底壳" aria-pressed="false" disabled>底壳 <span>Lower shell</span></button></dt><dd>承托内部组件，固定传感器和电路板的安装位置。</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="film section-spacing" id="film" aria-labelledby="film-title">
+        <div class="section-heading" data-reveal>
+          <h2 id="film-title">产品影片</h2>
+          <p>用 17 秒看完整的拆解与回装。</p>
+        </div>
+        <div class="film-player">
+          <video controls playsinline preload="none" poster="./assets/viper-promo-poster.webp"
+                 aria-label="Razer Viper V4 Pro 白色版宣传片">
+            <source src="./assets/viper-promo-web.mp4" type="video/mp4">
+            当前浏览器无法内嵌播放。<a href="./assets/viper-promo-web.mp4">打开宣传片</a>
+          </video>
+        </div>
+      </section>
+    </main>
+    <footer class="page-width footer">
+      <div class="footer-notice">
+        <span>Razer Viper V4 Pro · 白色版</span>
+        <p>个人 3D 产品展示作品，非雷蛇官方网页。内部结构为示意模型。</p>
+      </div>
+      <a href="#top">返回顶部</a>
+    </footer>
+    <script>
+      (() => {
+        const message = document.getElementById("load-message");
+        const status = document.getElementById("pose-state");
+
+        function showFailure(label, detail) {
+          status.textContent = label;
+          message.dataset.state = "failed";
+          message.textContent = detail;
+          message.hidden = false;
+        }
+
+        const timeout = setTimeout(() => {
+          showFailure("加载超时", "3D 模型加载超时。请检查网络后刷新页面，或观看下方的产品影片。");
+        }, 45_000);
+
+        import("./viewer.js")
+          .then(({startViewer}) => startViewer())
+          .catch((error) => {
+            console.error("3D viewer could not start.", error);
+            document.querySelectorAll("#explore, #viewer button, #progress, .part-button").forEach((control) => {
+              control.disabled = true;
+            });
+            showFailure("加载失败", "无法加载 3D 模型。请刷新页面重试，或使用支持 WebGL 2 的浏览器。你仍可观看下方的产品影片。");
+          })
+          .finally(() => clearTimeout(timeout));
+      })();
+    </script>
+  </body>
+</html>
